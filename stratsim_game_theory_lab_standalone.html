@@ -1,0 +1,2515 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StratSim: Game Theory Lab — IIM Ranchi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React 18 & ReactDOM Production UMD -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel Standalone for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* Custom scrollbar for dark executive theme */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    // ============================================================================
+    // INLINE SVG ICON SYSTEM (ZERO EXTERNAL ICON DEPENDENCY FAILURES)
+    // ============================================================================
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const paths = {
+        users: (
+          <>
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </>
+        ),
+        shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+        trending: (
+          <>
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline points="16 7 22 7 22 13" />
+          </>
+        ),
+        award: (
+          <>
+            <circle cx="12" cy="8" r="6" />
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+          </>
+        ),
+        branch: (
+          <>
+            <line x1="6" y1="3" x2="6" y2="15" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <path d="M18 9a9 9 0 0 1-9 9" />
+          </>
+        ),
+        scale: (
+          <>
+            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+            <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+            <path d="M7 21h10" />
+            <path d="M12 3v18" />
+            <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+          </>
+        ),
+        vote: (
+          <>
+            <path d="m9 12 2 2 4-4" />
+            <path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7Z" />
+            <path d="M22 19H2" />
+          </>
+        ),
+        handshake: (
+          <>
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </>
+        ),
+        play: <polygon points="5 3 19 12 5 21 5 3" />,
+        reset: (
+          <>
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </>
+        ),
+        check: (
+          <>
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </>
+        ),
+        alert: (
+          <>
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </>
+        ),
+        sparkles: (
+          <>
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </>
+        ),
+        userCheck: (
+          <>
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <polyline points="16 11 18 13 22 9" />
+          </>
+        ),
+        chart: (
+          <>
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </>
+        ),
+        download: (
+          <>
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </>
+        ),
+        logout: (
+          <>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </>
+        ),
+        grad: (
+          <>
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </>
+        ),
+        bag: (
+          <>
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </>
+        ),
+        eye: (
+          <>
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </>
+        ),
+        eyeOff: (
+          <>
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+            <line x1="2" y1="2" x2="22" y2="22" />
+          </>
+        ),
+        arrowRight: (
+          <>
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </>
+        ),
+        sliders: (
+          <>
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <line x1="1" y1="14" x2="7" y2="14" />
+            <line x1="9" y1="8" x2="15" y2="8" />
+            <line x1="17" y1="16" x2="23" y2="16" />
+          </>
+        ),
+      };
+
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {paths[name] || null}
+        </svg>
+      );
+    };
+
+    // ============================================================================
+    // CONSTANTS, CREDENTIALS & STORAGE ENGINE (SUPPORTS GOOGLE APPS SCRIPT + LOCAL)
+    // ============================================================================
+    const STORAGE_KEY = 'stratsim_cohort_records_v1';
+
+    const AUTHORIZED_TEACHERS = [
+      { userId: 'M05D-25', password: 'M05D-25', displayName: 'M05D-25 (Instructor)' },
+      { userId: 'Manish Kumar', password: 'ManishKumarGT', displayName: 'Prof. Manish Kumar' },
+    ];
+
+    const GAME_CATALOG = [
+      { id: 'pd', title: "Prisoner's Dilemma & Price War", tag: 'Normal Form & Repeated', short: 'Sim & Repeated' },
+      { id: 'fmcg', title: 'Parachute vs. Dabur Price War', tag: 'FMCG 2-Player / AI', short: 'FMCG Price War' },
+      { id: 'split', title: 'Split or Steal', tag: 'Cheap Talk & Dominance', short: 'Split or Steal' },
+      { id: 'entry', title: 'Market Entry Deterrence', tag: 'Backward Induction', short: 'Entry Tree' },
+      { id: 'fma', title: 'First-Mover Advantage', tag: 'Commitment vs. Wait', short: 'First-Mover' },
+      { id: 'shapley', title: 'Coalition Profit Sharing', tag: 'Shapley & The Core', short: 'Shapley & Core' },
+      { id: 'voting', title: 'Boardroom Voting Power', tag: 'Banzhaf & Shapley-Shubik', short: 'Voting Power' },
+      { id: 'matching', title: 'Stable Matching', tag: 'Gale-Shapley Algorithm', short: 'Stable Matching' },
+    ];
+
+    const INITIAL_SEED_STUDENTS = {
+      MBA26014: {
+        rollNo: 'MBA26014',
+        name: 'Aarav Sharma',
+        joinedAt: '10:15 AM',
+        gamesPlayed: ['pd', 'fmcg', 'split', 'shapley'],
+        logs: [
+          { time: '10:18 AM', gameId: 'pd', gameTitle: "Prisoner's Dilemma & Price War", action: 'Played Tit-for-Tat (5 Rounds)', outcome: 'Cooperated 4/5 rounds (+16 pts)', choiceTag: 'Cooperative' },
+          { time: '10:25 AM', gameId: 'fmcg', gameTitle: 'Parachute vs. Dabur Price War', action: 'Parachute: Bundle + Hold ₹40', outcome: 'Retained 57% Share, High Margin', choiceTag: 'Value-Bundling' },
+          { time: '10:33 AM', gameId: 'split', gameTitle: 'Split or Steal', action: 'Pledged Split -> Chose Steal', outcome: 'Captured ₹10 Cr (Rational Nash)', choiceTag: 'Defected' },
+          { time: '10:42 AM', gameId: 'shapley', gameTitle: 'Coalition Profit Sharing', action: 'Computed Consortium Shapley', outcome: 'Verified Core Stability', choiceTag: 'Analytical' },
+        ],
+      },
+      MBA26042: {
+        rollNo: 'MBA26042',
+        name: 'Priya Nair',
+        joinedAt: '10:20 AM',
+        gamesPlayed: ['fmcg', 'entry', 'fma', 'matching'],
+        logs: [
+          { time: '10:24 AM', gameId: 'fmcg', gameTitle: 'Parachute vs. Dabur Price War', action: '2-Player Pair Match (Marico vs Dabur)', outcome: 'Avoided Bertrand Trap (+₹48 Cr)', choiceTag: 'Strategic' },
+          { time: '10:31 AM', gameId: 'entry', gameTitle: 'Market Entry Deterrence', action: 'Played Entrant: Enter Market', outcome: 'Exposed Non-Credible Threat (SPNE)', choiceTag: 'Subgame Perfect' },
+          { time: '10:38 AM', gameId: 'fma', gameTitle: 'First-Mover Advantage', action: 'Jio Preemption Case', outcome: 'Locked In 1st-Mover Advantage', choiceTag: 'Commitment' },
+          { time: '10:47 AM', gameId: 'matching', gameTitle: 'Stable Matching', action: 'Ran VC-Proposing Gale-Shapley', outcome: '0 Blocking Pairs Found', choiceTag: 'Stable' },
+        ],
+      },
+    };
+
+    function loadCohortData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return INITIAL_SEED_STUDENTS;
+    }
+
+    function saveCohortData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    // ============================================================================
+    // LOGIN PORTAL (STUDENT VS TEACHER)
+    // ============================================================================
+    function LoginPortal({ onLoginStudent, onLoginTeacher }) {
+      const [roleTab, setRoleTab] = useState('student');
+      const [studentName, setStudentName] = useState('');
+      const [rollNumber, setRollNumber] = useState('');
+      const [teacherId, setTeacherId] = useState('');
+      const [teacherPass, setTeacherPass] = useState('');
+      const [errorMsg, setErrorMsg] = useState('');
+
+      const handleStudentSubmit = (e) => {
+        e.preventDefault();
+        const cleanName = studentName.trim();
+        const cleanRoll = rollNumber.trim().toUpperCase();
+        if (!cleanName || !cleanRoll) {
+          setErrorMsg('Please enter both your Full Name and Roll Number.');
+          return;
+        }
+        setErrorMsg('');
+        onLoginStudent({ name: cleanName, rollNo: cleanRoll });
+      };
+
+      const handleTeacherSubmit = (e) => {
+        e.preventDefault();
+        const cleanId = teacherId.trim();
+        const cleanPass = teacherPass.trim();
+        const matchedTeacher = AUTHORIZED_TEACHERS.find(
+          (t) => t.userId.toLowerCase() === cleanId.toLowerCase() && t.password === cleanPass
+        );
+        if (!matchedTeacher) {
+          setErrorMsg('Invalid Instructor User ID or Password. Access is restricted to authorized faculty IDs only.');
+          return;
+        }
+        setErrorMsg('');
+        onLoginTeacher(matchedTeacher);
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center p-4">
+          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-teal-900 p-6 border-b border-slate-800 text-center">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600/30 border border-indigo-400/30 mb-3">
+                <Icon name="grad" className="w-7 h-7 text-indigo-300" />
+              </div>
+              <h1 className="text-xl font-bold tracking-tight text-white">StratSim: Game Theory Lab</h1>
+              <p className="text-xs text-slate-300 mt-1">
+                Strategic Decision Making: A Game Theoretic Approach • IIM Ranchi
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 border-b border-slate-800 bg-slate-950/60">
+              <button
+                type="button"
+                onClick={() => { setRoleTab('student'); setErrorMsg(''); }}
+                className={`py-3.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition ${
+                  roleTab === 'student'
+                    ? 'bg-slate-900 text-indigo-400 border-b-2 border-indigo-500'
+                    : 'text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                <Icon name="userCheck" className="w-4 h-4" /> Student Login
+              </button>
+              <button
+                type="button"
+                onClick={() => { setRoleTab('teacher'); setErrorMsg(''); }}
+                className={`py-3.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition ${
+                  roleTab === 'teacher'
+                    ? 'bg-slate-900 text-teal-400 border-b-2 border-teal-500'
+                    : 'text-slate-500 hover:text-slate-300'
+                }`}
+              >
+                <Icon name="chart" className="w-4 h-4" /> Teacher Portal
+              </button>
+            </div>
+
+            <div className="p-6">
+              {errorMsg && (
+                <div className="mb-4 p-3 rounded-xl bg-rose-950/70 border border-rose-800 text-rose-200 text-xs flex items-center gap-2">
+                  <Icon name="alert" className="w-4 h-4 text-rose-400 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              {roleTab === 'student' ? (
+                <form onSubmit={handleStudentSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      Student Full Name
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g., Ananya Verma"
+                      value={studentName}
+                      onChange={(e) => setStudentName(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      Roll Number
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g., MBA26075"
+                      value={rollNumber}
+                      onChange={(e) => setRollNumber(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 uppercase focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-950/50 transition flex items-center justify-center gap-2"
+                  >
+                    <Icon name="play" className="w-4 h-4" /> Enter Game Lab &amp; Track Progress
+                  </button>
+                  <p className="text-[11px] text-slate-400 text-center leading-relaxed">
+                    Your name, roll number, and every strategic simulation you play are automatically logged to your personal progress card and the instructor dashboard.
+                  </p>
+                </form>
+              ) : (
+                <form onSubmit={handleTeacherSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      Instructor User ID
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter authorized User ID"
+                      value={teacherId}
+                      onChange={(e) => setTeacherId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                      Instructor Password
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="Enter password"
+                      value={teacherPass}
+                      onChange={(e) => setTeacherPass(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-teal-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-lg shadow-teal-950/50 transition flex items-center justify-center gap-2"
+                  >
+                    <Icon name="chart" className="w-4 h-4" /> Open Instructor Analytics Dashboard
+                  </button>
+                  <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 text-center">
+                    Authorized Instructor Access Only • Tracks cohort participation, student roll numbers, games played &amp; strategic choices.
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // TEACHER / INSTRUCTOR ANALYTICS DASHBOARD
+    // ============================================================================
+    function TeacherDashboard({ teacher, cohortData, onResetDemoData, onLogout }) {
+      const [selectedRoll, setSelectedRoll] = useState('ALL');
+      const studentsList = Object.values(cohortData);
+
+      const totalStudents = studentsList.length;
+      const totalInteractions = studentsList.reduce((acc, s) => acc + s.logs.length, 0);
+      const avgCompletion = totalStudents
+        ? Math.round(
+            (studentsList.reduce((acc, s) => acc + s.gamesPlayed.length, 0) /
+              (totalStudents * GAME_CATALOG.length)) *
+              100
+          )
+        : 0;
+
+      const gameParticipation = GAME_CATALOG.map((g) => {
+        const count = studentsList.filter((s) => s.gamesPlayed.includes(g.id)).length;
+        return { ...g, count, pct: totalStudents ? Math.round((count / totalStudents) * 100) : 0 };
+      });
+
+      const allLogs = studentsList
+        .flatMap((s) => s.logs.map((l) => ({ ...l, studentName: s.name, rollNo: s.rollNo })))
+        .filter((l) => selectedRoll === 'ALL' || l.rollNo === selectedRoll);
+
+      const handleExportCSV = () => {
+        const headers = ['Roll Number', 'Student Name', 'Joined At', 'Games Completed', 'Last Activity'];
+        const rows = studentsList.map((s) => [
+          s.rollNo,
+          `"${s.name}"`,
+          s.joinedAt,
+          `${s.gamesPlayed.length}/${GAME_CATALOG.length}`,
+          `"${s.logs[0]?.action || 'Joined'}"`,
+        ]);
+        const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `StratSim_Cohort_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100">
+          <header className="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-teal-600/20 border border-teal-500/40 flex items-center justify-center">
+                <Icon name="chart" className="w-5 h-5 text-teal-400" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-white">Instructor Analytics Portal</h1>
+                <p className="text-xs text-slate-400">
+                  Logged in as <span className="text-teal-400 font-semibold">{teacher.name}</span> ({teacher.rollNo})
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleExportCSV}
+                className="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold text-white flex items-center gap-1.5 transition"
+              >
+                <Icon name="download" className="w-3.5 h-3.5" /> Export Cohort CSV
+              </button>
+              <button
+                onClick={onResetDemoData}
+                className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition"
+              >
+                <Icon name="reset" className="w-3.5 h-3.5" /> Reset Demo Data
+              </button>
+              <button
+                onClick={onLogout}
+                className="px-3 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/60 text-xs font-semibold text-rose-300 flex items-center gap-1.5 transition"
+              >
+                <Icon name="logout" className="w-3.5 h-3.5" /> Logout
+              </button>
+            </div>
+          </header>
+
+          <main className="max-w-7xl mx-auto p-6 space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                  <span>Joined Students</span>
+                  <Icon name="users" className="w-4 h-4 text-indigo-400" />
+                </div>
+                <div className="text-3xl font-extrabold text-white mt-2">{totalStudents}</div>
+                <p className="text-xs text-slate-400 mt-1">Unique roll numbers active in lab</p>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                  <span>Total Simulation Runs</span>
+                  <Icon name="trending" className="w-4 h-4 text-teal-400" />
+                </div>
+                <div className="text-3xl font-extrabold text-white mt-2">{totalInteractions}</div>
+                <p className="text-xs text-slate-400 mt-1">Recorded decisions &amp; equilibrium solves</p>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+                  <span>Avg Cohort Coverage</span>
+                  <Icon name="award" className="w-4 h-4 text-amber-400" />
+                </div>
+                <div className="text-3xl font-extrabold text-white mt-2">{avgCompletion}%</div>
+                <p className="text-xs text-slate-400 mt-1">Across all {GAME_CATALOG.length} game-theoretic models</p>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <h2 className="text-sm font-bold text-white mb-4">Game Participation Across Cohort</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {gameParticipation.map((g) => (
+                  <div key={g.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
+                      <span className="truncate pr-2">{g.short}</span>
+                      <span className="text-teal-400 font-mono">{g.count}/{totalStudents}</span>
+                    </div>
+                    <div className="w-full h-2 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                      <div className="h-full bg-teal-500 rounded-full" style={{ width: `${g.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-sm font-bold text-white">Student Progress Roster</h2>
+                  {selectedRoll !== 'ALL' && (
+                    <button
+                      onClick={() => setSelectedRoll('ALL')}
+                      className="text-xs text-teal-400 hover:underline"
+                    >
+                      Show All Students
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                  {studentsList.map((s) => {
+                    const pct = Math.round((s.gamesPlayed.length / GAME_CATALOG.length) * 100);
+                    const isSelected = selectedRoll === s.rollNo;
+                    return (
+                      <div
+                        key={s.rollNo}
+                        onClick={() => setSelectedRoll(isSelected ? 'ALL' : s.rollNo)}
+                        className={`p-3.5 rounded-xl border cursor-pointer transition ${
+                          isSelected
+                            ? 'bg-teal-950/30 border-teal-500/60'
+                            : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-xs font-bold text-white">{s.name}</span>
+                            <span className="ml-2 px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-indigo-300">
+                              {s.rollNo}
+                            </span>
+                          </div>
+                          <span className="text-xs font-semibold text-teal-400">
+                            {s.gamesPlayed.length}/{GAME_CATALOG.length} Games ({pct}%)
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
+                          <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+                <h2 className="text-sm font-bold text-white mb-4">
+                  Strategic Decision Feed {selectedRoll !== 'ALL' ? `(${selectedRoll})` : '(All Students)'}
+                </h2>
+                <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                  {allLogs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No simulation logs recorded yet.</p>
+                  ) : (
+                    allLogs.map((log, idx) => (
+                      <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                        <div className="flex items-center justify-between text-slate-400 mb-1">
+                          <span className="font-semibold text-slate-200">
+                            {log.studentName} ({log.rollNo})
+                          </span>
+                          <span className="font-mono text-[11px]">{log.time}</span>
+                        </div>
+                        <div className="text-indigo-300 font-medium">{log.gameTitle}</div>
+                        <div className="text-slate-300 mt-0.5">{log.action}</div>
+                        <div className="mt-1.5 flex items-center justify-between">
+                          <span className="text-emerald-400 font-medium">{log.outcome}</span>
+                          <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300">
+                            {log.choiceTag}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 1: PRISONER'S DILEMMA & TELECOM PRICE WAR
+    // ============================================================================
+    function PrisonersDilemmaGame({ onRecord }) {
+      const [matrix, setMatrix] = useState({
+        CC: [10, 10],
+        CD: [2, 15],
+        DC: [15, 2],
+        DD: [5, 5],
+      });
+      const [mode, setMode] = useState('single');
+      const [aiType, setAiType] = useState('tft');
+      const [history, setHistory] = useState([]);
+      const [showNE, setShowNE] = useState(true);
+
+      const nashCells = useMemo(() => {
+        const res = [];
+        const actions = ['C', 'D'];
+        for (const r of actions) {
+          for (const c of actions) {
+            const key = `${r}${c}`;
+            const otherR = r === 'C' ? 'D' : 'C';
+            const otherC = c === 'C' ? 'D' : 'C';
+            const brRow = matrix[key][0] >= matrix[`${otherR}${c}`][0];
+            const brCol = matrix[key][1] >= matrix[`${r}${otherC}`][1];
+            if (brRow && brCol) res.push(key);
+          }
+        }
+        return res;
+      }, [matrix]);
+
+      const getAiMove = (hist) => {
+        if (aiType === 'nash') return 'D';
+        if (aiType === 'coop') return 'C';
+        if (aiType === 'tft') {
+          if (hist.length === 0) return 'C';
+          return hist[hist.length - 1].you;
+        }
+        if (aiType === 'grim') {
+          const betrayed = hist.some((h) => h.you === 'D');
+          return betrayed ? 'D' : 'C';
+        }
+        return 'D';
+      };
+
+      const playRound = (yourMove) => {
+        const aiMove = mode === 'single' ? 'D' : getAiMove(history);
+        const key = `${yourMove}${aiMove}`;
+        const [p1, p2] = matrix[key];
+        const nextHist = [...history, { round: history.length + 1, you: yourMove, ai: aiMove, p1, p2 }];
+        setHistory(nextHist);
+
+        onRecord(
+          'pd',
+          "Prisoner's Dilemma & Price War",
+          `${mode === 'single' ? 'Single-Shot' : `Repeated (${aiType.toUpperCase()})`}: Chose ${yourMove === 'C' ? 'Hold Price' : 'Cut Price'}`,
+          `Payoff ₹${p1} Cr vs Rival ₹${p2} Cr`,
+          yourMove === 'C' ? 'Cooperative' : 'Competitive'
+        );
+      };
+
+      const totalYou = history.reduce((a, b) => a + b.p1, 0);
+      const totalAi = history.reduce((a, b) => a + b.p2, 0);
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                Normal Form &amp; Repeated Games
+              </span>
+              <span className="text-xs text-slate-400">Case: Telecom &amp; Airline Pricing</span>
+            </div>
+            <h2 className="text-xl font-bold text-white">Telecom Price War &amp; Iterated Prisoner&apos;s Dilemma</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Two rival telecom operators simultaneously choose between <strong>Hold Tariff (Cooperate)</strong> or{' '}
+              <strong>Slash Price (Defect)</strong>. Cutting price steals market share when the rival holds, but when both cut prices, industry profits collapse into a Nash Equilibrium trap.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-bold text-white">2×2 Strategic Payoff Matrix (₹ Cr)</h3>
+                <button
+                  onClick={() => setShowNE(!showNE)}
+                  className="text-xs px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/40 text-indigo-300 font-semibold"
+                >
+                  {showNE ? 'Hide Nash Equilibrium' : 'Solve Nash Equilibrium'}
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-center border-collapse text-xs">
+                  <thead>
+                    <tr>
+                      <th className="p-2 text-slate-400">You \ Rival</th>
+                      <th className="p-2 bg-slate-950 border border-slate-800 text-emerald-400 font-bold">Hold Price (C)</th>
+                      <th className="p-2 bg-slate-950 border border-slate-800 text-rose-400 font-bold">Slash Price (D)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {['C', 'D'].map((r) => (
+                      <tr key={r}>
+                        <td className="p-2 bg-slate-950 border border-slate-800 font-bold text-slate-200">
+                          {r === 'C' ? 'Hold Price (C)' : 'Slash Price (D)'}
+                        </td>
+                        {['C', 'D'].map((c) => {
+                          const key = `${r}${c}`;
+                          const isNE = showNE && nashCells.includes(key);
+                          return (
+                            <td
+                              key={key}
+                              className={`p-3 border transition ${
+                                isNE
+                                  ? 'bg-amber-500/15 border-amber-400/70 shadow-inner'
+                                  : 'bg-slate-950/60 border-slate-800'
+                              }`}
+                            >
+                              <div className="flex items-center justify-center gap-1.5">
+                                <input
+                                  type="number"
+                                  value={matrix[key][0]}
+                                  onChange={(e) =>
+                                    setMatrix({ ...matrix, [key]: [Number(e.target.value), matrix[key][1]] })
+                                  }
+                                  className="w-12 text-center bg-slate-900 border border-slate-700 rounded py-1 text-indigo-300 font-bold"
+                                />
+                                <span className="text-slate-500">,</span>
+                                <input
+                                  type="number"
+                                  value={matrix[key][1]}
+                                  onChange={(e) =>
+                                    setMatrix({ ...matrix, [key]: [matrix[key][0], Number(e.target.value)] })
+                                  }
+                                  className="w-12 text-center bg-slate-900 border border-slate-700 rounded py-1 text-teal-300 font-bold"
+                                />
+                              </div>
+                              {isNE && (
+                                <div className="mt-1.5 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+                                  ★ Nash Equilibrium
+                                </div>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-3">
+                Tip: Edit any payoff cell above to test when mutual cooperation becomes sustainable or when dominant strategies shift.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                    <button
+                      onClick={() => { setMode('single'); setHistory([]); }}
+                      className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                        mode === 'single' ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                      }`}
+                    >
+                      Single-Shot
+                    </button>
+                    <button
+                      onClick={() => { setMode('repeated'); setHistory([]); }}
+                      className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                        mode === 'repeated' ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                      }`}
+                    >
+                      Repeated Tournament
+                    </button>
+                  </div>
+
+                  {mode === 'repeated' && (
+                    <select
+                      value={aiType}
+                      onChange={(e) => { setAiType(e.target.value); setHistory([]); }}
+                      className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200"
+                    >
+                      <option value="tft">AI: Tit-for-Tat</option>
+                      <option value="grim">AI: Grim Trigger</option>
+                      <option value="nash">AI: Always Defect (Nash)</option>
+                      <option value="coop">AI: Always Cooperate</option>
+                    </select>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <button
+                    onClick={() => playRound('C')}
+                    className="p-3.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 font-bold text-xs transition"
+                  >
+                    Hold Tariff (Cooperate)
+                  </button>
+                  <button
+                    onClick={() => playRound('D')}
+                    className="p-3.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 font-bold text-xs transition"
+                  >
+                    Slash Price (Defect)
+                  </button>
+                </div>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-44 overflow-y-auto space-y-1.5 text-xs">
+                  {history.length === 0 ? (
+                    <p className="text-slate-500 text-center py-4">Choose an action above to play a round.</p>
+                  ) : (
+                    history.map((h) => (
+                      <div key={h.round} className="flex items-center justify-between py-1 border-b border-slate-900">
+                        <span className="text-slate-400 font-mono">R{h.round}</span>
+                        <span>
+                          You: <strong className={h.you === 'C' ? 'text-emerald-400' : 'text-rose-400'}>{h.you}</strong> | Rival:{' '}
+                          <strong className={h.ai === 'C' ? 'text-emerald-400' : 'text-rose-400'}>{h.ai}</strong>
+                        </span>
+                        <span className="font-mono text-indigo-300">
+                          +₹{h.p1} / +₹{h.p2}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+                <div>
+                  Cumulative Profit: <strong className="text-indigo-400">You ₹{totalYou} Cr</strong> vs{' '}
+                  <strong className="text-teal-400">Rival ₹{totalAi} Cr</strong>
+                </div>
+                <button onClick={() => setHistory([])} className="text-slate-400 hover:text-white flex items-center gap-1">
+                  <Icon name="reset" className="w-3.5 h-3.5" /> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-indigo-950/30 border border-indigo-800/40 rounded-2xl p-4 text-xs text-indigo-200">
+            <strong>Managerial Takeaway:</strong> In a single-shot price war, slashing prices is a strictly dominant strategy. However, in infinitely repeated competition (the Folk Theorem), conditional retaliation like <em>Tit-for-Tat</em> or <em>Grim Trigger</em> sustains high-margin tacit collusion—provided firms are sufficiently patient.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 2: COCONUT OIL PRICE WAR — MARICO PARACHUTE VS. DABUR ANMOL
+    // ============================================================================
+    function CoconutOilPriceWarGame({ currentUser, onRecord }) {
+      const [playMode, setPlayMode] = useState('pair');
+      const [teamMaricoName, setTeamMaricoName] = useState(
+        currentUser ? `${currentUser.name} (${currentUser.rollNo})` : 'Team Marico'
+      );
+      const [teamDaburName, setTeamDaburName] = useState('Partner Student (Team Dabur)');
+      const [roundIdx, setRoundIdx] = useState(0);
+      const [turnPhase, setTurnPhase] = useState('marico');
+      const [pendingMarico, setPendingMarico] = useState(null);
+      const [shareMarico, setShareMarico] = useState(58);
+      const [shareDabur, setShareDabur] = useState(24);
+      const [profitMarico, setProfitMarico] = useState(0);
+      const [profitDabur, setProfitDabur] = useState(0);
+      const [roundLogs, setRoundLogs] = useState([]);
+
+      const ROUNDS_INFO = [
+        {
+          title: 'Round 1: Initial Retail Price Shock (100ml Pack)',
+          brief:
+            'Dabur Anmol launches a 100ml bottle at ₹30 in Tier-2 & rural kirana stores, undercutting Marico Parachute’s flagship ₹40 100ml pack by 25%. How do both brands respond?',
+        },
+        {
+          title: 'Round 2: +18% Copra Input Cost Inflation Shock',
+          brief:
+            'Unseasonal rains in Kerala & Tamil Nadu spike copra (dried coconut) procurement costs by 18%. Deep price discounting now threatens gross margins.',
+        },
+        {
+          title: 'Round 3: Monsoon Rural Distribution & Loyalty Endgame',
+          brief:
+            'Peak monsoon restocking begins across rural mandis. Both companies lock in their final trade promotion and shelf-space strategy for the fiscal year.',
+        },
+      ];
+
+      const MARICO_OPTIONS = [
+        {
+          id: 'HOLD',
+          label: 'Keep Price at ₹40 (Brand Premium)',
+          desc: 'Protect ₹18/unit gross margin & rely on pure coconut oil trust; risk price-sensitive rural switchers.',
+        },
+        {
+          id: 'CUT',
+          label: 'Slash Price to ₹30 (Match Dabur)',
+          desc: 'Defend volume aggressively at ₹30; triggers a destructive Bertrand price war across the category.',
+        },
+        {
+          id: 'BUNDLE',
+          label: 'Hold ₹40 + Peripheral Bundling',
+          desc: 'Keep ₹40 MRP anchor, add +20ml extra / free hair-serum sachet / mini comb & higher kirana trade margin.',
+        },
+      ];
+
+      const DABUR_OPTIONS = [
+        {
+          id: 'AGGRESSIVE',
+          label: 'Keep ₹30 + Heavy Kirana Trade Push',
+          desc: 'Press the 25% price-gap advantage with extra retailer display incentives to grab trial share.',
+        },
+        {
+          id: 'RAISE',
+          label: 'Raise Price to ₹36 (Margin Recovery)',
+          desc: 'Narrow the price gap to harvest higher unit margins after initial customer acquisition.',
+        },
+        {
+          id: 'COMBO',
+          label: '₹30 + Soap/Toothpaste Cross-Bundle',
+          desc: 'Leverage Dabur’s FMCG portfolio to bundle Dabur Red / Vatika sachets with Anmol 100ml.',
+        },
+      ];
+
+      const evaluateOutcome = (mChoice, dChoice, rIndex) => {
+        const inflationPenalty = rIndex === 1 ? -14 : 0;
+        const table = {
+          'HOLD-AGGRESSIVE': [-4.0, +4.5, 52 + inflationPenalty, 34 + inflationPenalty, 'Dabur’s ₹30 price gap poaches price-elastic rural buyers, though Parachute preserves strong per-bottle margins.'],
+          'HOLD-RAISE': [-0.5, +1.0, 62 + inflationPenalty, 42 + inflationPenalty, 'Peaceful coexistence: Dabur’s hike to ₹36 eases price pressure and both firms enjoy healthy margins.'],
+          'HOLD-COMBO': [-3.0, +3.5, 54 + inflationPenalty, 36 + inflationPenalty, 'Dabur’s cross-category FMCG bundle pulls value seekers away from unbundled ₹40 Parachute.'],
+          'CUT-AGGRESSIVE': [-1.0, +0.5, 22 + inflationPenalty, 16 + inflationPenalty, 'Bertrand Price War! Matching ₹30 protects share but destroys ₹35+ Cr of category profit for both companies.'],
+          'CUT-RAISE': [+3.5, -3.0, 34 + inflationPenalty, 24 + inflationPenalty, 'Parachute undercuts Dabur’s ₹36 price, recapturing volume at the expense of compressed margins.'],
+          'CUT-COMBO': [-1.5, +1.0, 24 + inflationPenalty, 20 + inflationPenalty, 'Margin bloodbath: ₹30 pricing plus promotional giveaways leaves minimal operating profit.'],
+          'BUNDLE-AGGRESSIVE': [+1.5, +1.0, 64 + inflationPenalty, 32 + inflationPenalty, 'Dominant Non-Price Response! Peripheral bundling neutralizes Dabur’s ₹30 pitch while expanding organized share from loose oil!'],
+          'BUNDLE-RAISE': [+3.0, -1.0, 72 + inflationPenalty, 38 + inflationPenalty, 'Parachute’s value-added ₹40 bundle sweeps shelf space while Dabur loses price appeal at ₹36.'],
+          'BUNDLE-COMBO': [+1.0, +1.5, 60 + inflationPenalty, 35 + inflationPenalty, 'Value-engineering battle: Both brands grow organized FMCG penetration without eroding headline MRP anchors.'],
+        };
+        return table[`${mChoice}-${dChoice}`];
+      };
+
+      const getAiDaburMove = (rIndex) => {
+        if (rIndex === 0) return 'AGGRESSIVE';
+        if (rIndex === 1) return 'RAISE';
+        return 'COMBO';
+      };
+
+      const handleMaricoSelect = (choiceId) => {
+        setPendingMarico(choiceId);
+        if (playMode === 'ai') {
+          const aiChoice = getAiDaburMove(roundIdx);
+          finalizeRound(choiceId, aiChoice);
+        } else {
+          setTurnPhase('dabur');
+        }
+      };
+
+      const handleDaburSelect = (choiceId) => {
+        finalizeRound(pendingMarico, choiceId);
+      };
+
+      const finalizeRound = (mChoice, dChoice) => {
+        const [dSM, dSD, pM, pD, note] = evaluateOutcome(mChoice, dChoice, roundIdx);
+        const nextSM = Math.max(10, Math.min(80, Number((shareMarico + dSM).toFixed(1))));
+        const nextSD = Math.max(5, Math.min(70, Number((shareDabur + dSD).toFixed(1))));
+        const nextPM = profitMarico + pM;
+        const nextPD = profitDabur + pD;
+
+        setShareMarico(nextSM);
+        setShareDabur(nextSD);
+        setProfitMarico(nextPM);
+        setProfitDabur(nextPD);
+
+        const newLog = {
+          round: roundIdx + 1,
+          mChoice,
+          dChoice,
+          nextSM,
+          nextSD,
+          pM,
+          pD,
+          note,
+        };
+        setRoundLogs([...roundLogs, newLog]);
+        setTurnPhase('reveal');
+
+        if (roundIdx + 1 === 3) {
+          onRecord(
+            'fmcg',
+            'Parachute vs. Dabur Price War',
+            `${playMode === 'pair' ? `Pair (${teamMaricoName} vs ${teamDaburName})` : 'Solo vs AI'} • 3 Rounds Completed`,
+            `Final Share: Parachute ${nextSM}% (₹${nextPM}Cr) | Dabur ${nextSD}% (₹${nextPD}Cr)`,
+            mChoice === 'BUNDLE' ? 'Value-Bundling' : mChoice === 'CUT' ? 'Price-War' : 'Margin-Hold'
+          );
+        }
+      };
+
+      const nextRound = () => {
+        setPendingMarico(null);
+        setRoundIdx(roundIdx + 1);
+        setTurnPhase('marico');
+      };
+
+      const resetMatch = () => {
+        setRoundIdx(0);
+        setTurnPhase('marico');
+        setPendingMarico(null);
+        setShareMarico(58);
+        setShareDabur(24);
+        setProfitMarico(0);
+        setProfitDabur(0);
+        setRoundLogs([]);
+      };
+
+      const looseOilShare = Math.max(0, Number((100 - shareMarico - shareDabur).toFixed(1)));
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+                Real-World Indian FMCG Strategy • 3-Round Simulation
+              </span>
+              <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                <button
+                  onClick={() => { setPlayMode('pair'); resetMatch(); }}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    playMode === 'pair' ? 'bg-amber-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  2-Player Pair Mode
+                </button>
+                <button
+                  onClick={() => { setPlayMode('ai'); resetMatch(); }}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    playMode === 'ai' ? 'bg-amber-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  1-Player vs. Dabur AI
+                </button>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-white">
+              Coconut Oil Price War: Marico Parachute (₹40) vs. Dabur Anmol (₹30)
+            </h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Marico&apos;s flagship <strong>Parachute (100ml at ₹40)</strong> commands ~58% branded market share. Challenger{' '}
+              <strong>Dabur Anmol (100ml at ₹30)</strong> initiates a sharp 25% price undercut to capture rural and semi-urban consumers. Play across 3 realistic FMCG quarters to test pricing vs. peripheral bundling.
+            </p>
+
+            {playMode === 'pair' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-800">
+                <div>
+                  <label className="block text-[11px] font-semibold text-indigo-300 mb-1">
+                    Player 1 — Team Marico Parachute
+                  </label>
+                  <input
+                    type="text"
+                    value={teamMaricoName}
+                    onChange={(e) => setTeamMaricoName(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-teal-300 mb-1">
+                    Player 2 — Team Dabur Anmol (Name &amp; Roll No.)
+                  </label>
+                  <input
+                    type="text"
+                    value={teamDaburName}
+                    onChange={(e) => setTeamDaburName(e.target.value)}
+                    className="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2">
+              <span className="text-indigo-300">Marico Parachute: {shareMarico}% Share (₹{profitMarico} Cr Profit)</span>
+              <span className="text-slate-400">Loose/Regional Oil: {looseOilShare}%</span>
+              <span className="text-teal-300">Dabur Anmol: {shareDabur}% Share (₹{profitDabur} Cr Profit)</span>
+            </div>
+            <div className="w-full h-4 rounded-full bg-slate-800 overflow-hidden flex">
+              <div className="bg-indigo-500 h-full transition-all duration-500" style={{ width: `${shareMarico}%` }} />
+              <div className="bg-slate-600 h-full transition-all duration-500" style={{ width: `${looseOilShare}%` }} />
+              <div className="bg-teal-500 h-full transition-all duration-500" style={{ width: `${shareDabur}%` }} />
+            </div>
+          </div>
+
+          {roundIdx < 3 ? (
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                  {ROUNDS_INFO[roundIdx].title}
+                </span>
+                <span className="text-xs font-mono text-slate-400">Round {roundIdx + 1} of 3</span>
+              </div>
+              <p className="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3.5 mb-5">
+                {ROUNDS_INFO[roundIdx].brief}
+              </p>
+
+              {turnPhase === 'marico' && (
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-bold text-indigo-300 mb-3">
+                    <Icon name="eye" className="w-4 h-4" />
+                    <span>
+                      {teamMaricoName}: Select Marico Parachute&apos;s Move {playMode === 'pair' ? '(Keep secret from Team Dabur!)' : ''}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {MARICO_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        onClick={() => handleMaricoSelect(opt.id)}
+                        className="text-left p-4 rounded-xl bg-slate-950 hover:bg-indigo-950/40 border border-slate-800 hover:border-indigo-500/60 transition"
+                      >
+                        <div className="text-xs font-bold text-white mb-1">{opt.label}</div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">{opt.desc}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {turnPhase === 'dabur' && (
+                <div>
+                  <div className="p-3 rounded-xl bg-indigo-950/30 border border-indigo-800/40 text-xs text-indigo-200 mb-4 flex items-center gap-2">
+                    <Icon name="eyeOff" className="w-4 h-4 text-indigo-400" />
+                    <span>Team Marico has locked in their move secretly. Pass device to {teamDaburName}.</span>
+                  </div>
+                  <div className="text-sm font-bold text-teal-300 mb-3">
+                    {teamDaburName}: Select Dabur Anmol&apos;s Move
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {DABUR_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        onClick={() => handleDaburSelect(opt.id)}
+                        className="text-left p-4 rounded-xl bg-slate-950 hover:bg-teal-950/40 border border-slate-800 hover:border-teal-500/60 transition"
+                      >
+                        <div className="text-xs font-bold text-white mb-1">{opt.label}</div>
+                        <p className="text-[11px] text-slate-400 leading-relaxed">{opt.desc}</p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {turnPhase === 'reveal' && (
+                <div className="space-y-4">
+                  {(() => {
+                    const latest = roundLogs[roundLogs.length - 1];
+                    return (
+                      <div className="p-4 rounded-xl bg-slate-950 border border-amber-500/40">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2">
+                          <span className="text-indigo-300">Marico Chose: {latest.mChoice}</span>
+                          <span className="text-teal-300">Dabur Chose: {latest.dChoice}</span>
+                        </div>
+                        <p className="text-xs text-slate-200 leading-relaxed">{latest.note}</p>
+                        <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span>
+                            Round Profit: <strong className="text-indigo-400">+₹{latest.pM} Cr</strong> (Marico) |{' '}
+                            <strong className="text-teal-400">+₹{latest.pD} Cr</strong> (Dabur)
+                          </span>
+                          <button
+                            onClick={nextRound}
+                            className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold flex items-center gap-1.5"
+                          >
+                            {roundIdx < 2 ? 'Proceed to Next Round' : 'View Final Boardroom Verdict'}{' '}
+                            <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Icon name="award" className="w-5 h-5 text-amber-400" /> 3-Round FMCG Campaign Complete
+                </h3>
+                <button
+                  onClick={resetMatch}
+                  className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1.5"
+                >
+                  <Icon name="reset" className="w-3.5 h-3.5" /> Play Again
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-indigo-950/30 border border-indigo-700/40">
+                  <div className="text-xs text-indigo-300 font-bold">{teamMaricoName}</div>
+                  <div className="text-2xl font-extrabold text-white mt-1">
+                    {shareMarico}% Share • ₹{profitMarico} Cr
+                  </div>
+                </div>
+                <div className="p-4 rounded-xl bg-teal-950/30 border border-teal-700/40">
+                  <div className="text-xs text-teal-300 font-bold">{teamDaburName}</div>
+                  <div className="text-2xl font-extrabold text-white mt-1">
+                    {shareDabur}% Share • ₹{profitDabur} Cr
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {roundLogs.map((l) => (
+                  <div key={l.round} className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                    <strong className="text-amber-300">Round {l.round}:</strong> Marico ({l.mChoice}) vs. Dabur ({l.dChoice}) —{' '}
+                    <span className="text-slate-300">{l.note}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="bg-amber-950/25 border border-amber-800/40 rounded-2xl p-4 text-xs text-amber-200">
+            <strong>Real-World Strategic Takeaway:</strong> In Indian FMCG markets, matching a challenger&apos;s 25% price cut triggers a Bertrand margin collapse for the market leader. Instead, Marico historically protected its ₹40 price anchor while deploying <strong>non-price peripheral bundling</strong> (extra ml, free sachets, and trade schemes)—converting loose-oil buyers without destroying brand equity.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 3: SPLIT OR STEAL (CHEAP TALK & WEAK DOMINANCE)
+    // ============================================================================
+    function SplitOrStealGame({ onRecord }) {
+      const [pledge, setPledge] = useState(null);
+      const [aiPledge, setAiPledge] = useState(null);
+      const [finalChoice, setFinalChoice] = useState(null);
+      const [aiFinal, setAiFinal] = useState(null);
+      const [pot] = useState(10);
+
+      const makePledge = (p) => {
+        setPledge(p);
+        setAiPledge('SPLIT');
+        setFinalChoice(null);
+        setAiFinal(null);
+      };
+
+      const makeFinal = (choice) => {
+        const aiRoll = Math.random() < 0.65 ? 'STEAL' : 'SPLIT';
+        setFinalChoice(choice);
+        setAiFinal(aiRoll);
+
+        let yourWin = 0;
+        if (choice === 'SPLIT' && aiRoll === 'SPLIT') yourWin = pot / 2;
+        if (choice === 'STEAL' && aiRoll === 'SPLIT') yourWin = pot;
+
+        onRecord(
+          'split',
+          'Split or Steal',
+          `Pledged ${pledge} -> Chose ${choice} (AI chose ${aiRoll})`,
+          `Won ₹${yourWin} Cr of ₹${pot} Cr`,
+          choice === 'STEAL' ? 'Weakly Dominant' : 'Trusting'
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <span className="px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold">
+              Cheap Talk &amp; Weakly Dominant Strategies
+            </span>
+            <h2 className="text-xl font-bold text-white mt-2">Joint Venture Dissolution: Split or Steal (₹10 Cr)</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Two co-founders are dissolving a joint venture with <strong>₹10 Cr</strong> on the table. Before locking in secret ballots, both sides hold a 30-second <strong>non-binding &ldquo;Cheap Talk&rdquo;</strong> conversation. If both choose <em>Split</em>, each gets ₹5 Cr. If one chooses <em>Steal</em> and the other <em>Split</em>, the stealer takes all ₹10 Cr. If both <em>Steal</em>, both leave with ₹0.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-white">Phase 1: Non-Binding Cheap Talk Pledge</h3>
+              <p className="text-xs text-slate-400">
+                Tell your partner what you intend to do. Remember: promises are legally unenforceable!
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => makePledge('SPLIT')}
+                  className={`p-3 rounded-xl border text-xs font-bold transition ${
+                    pledge === 'SPLIT'
+                      ? 'bg-emerald-600 text-white border-emerald-400'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'
+                  }`}
+                >
+                  Promise: &ldquo;I will SPLIT&rdquo;
+                </button>
+                <button
+                  onClick={() => makePledge('STEAL')}
+                  className={`p-3 rounded-xl border text-xs font-bold transition ${
+                    pledge === 'STEAL'
+                      ? 'bg-rose-600 text-white border-rose-400'
+                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'
+                  }`}
+                >
+                  Threaten: &ldquo;I will STEAL&rdquo;
+                </button>
+              </div>
+              {aiPledge && (
+                <div className="p-3.5 rounded-xl bg-slate-950 border border-teal-500/40 text-xs text-teal-200">
+                  <strong>Partner&apos;s Statement:</strong> &ldquo;Look me in the eye—I promise 100% I am choosing{' '}
+                  <span className="underline font-bold">{aiPledge}</span> so we both walk away with ₹5 Cr.&rdquo;
+                </div>
+              )}
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-white">Phase 2: Secret Binding Ballot</h3>
+              <p className="text-xs text-slate-400">
+                Notice that <strong>Steal</strong> yields ≥ Split regardless of what your partner plays (₹10 ≥ ₹5 and ₹0 ≥ ₹0).
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  disabled={!pledge}
+                  onClick={() => makeFinal('SPLIT')}
+                  className="p-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 disabled:opacity-40 border border-emerald-500/40 text-emerald-200 font-bold text-xs transition"
+                >
+                  Lock Ballot: SPLIT
+                </button>
+                <button
+                  disabled={!pledge}
+                  onClick={() => makeFinal('STEAL')}
+                  className="p-4 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 disabled:opacity-40 border border-rose-500/40 text-rose-200 font-bold text-xs transition"
+                >
+                  Lock Ballot: STEAL
+                </button>
+              </div>
+
+              {finalChoice && aiFinal && (
+                <div className="p-4 rounded-xl bg-slate-950 border border-indigo-500/40 text-xs space-y-1.5">
+                  <div>
+                    You Chose: <strong className="text-indigo-300">{finalChoice}</strong> | Partner Chose:{' '}
+                    <strong className="text-teal-300">{aiFinal}</strong>
+                  </div>
+                  <div className="text-sm font-extrabold text-amber-300">
+                    {finalChoice === 'SPLIT' && aiFinal === 'SPLIT' && 'Mutual Trust! You each win ₹5 Cr.'}
+                    {finalChoice === 'STEAL' && aiFinal === 'SPLIT' && 'You betrayed the pledge and captured all ₹10 Cr!'}
+                    {finalChoice === 'SPLIT' && aiFinal === 'STEAL' && 'Betrayed! Partner stole the entire ₹10 Cr; you get ₹0.'}
+                    {finalChoice === 'STEAL' && aiFinal === 'STEAL' && 'Mutual Defection! Both leave with ₹0 Cr.'}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-rose-950/25 border border-rose-800/40 rounded-2xl p-4 text-xs text-rose-200">
+            <strong>Managerial Takeaway:</strong> Without binding contracts or reputational hostages, <em>Cheap Talk</em> does not alter Nash Equilibria when preferences conflict. Because <strong>Steal</strong> weakly dominates <strong>Split</strong>, rational negotiators must either write enforceable escrow contracts or structure staged payouts.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 4: MARKET ENTRY DETERRENCE (EXTENSIVE FORM & BACKWARD INDUCTION)
+    // ============================================================================
+    function MarketEntryGame({ onRecord }) {
+      const [role, setRole] = useState('entrant');
+      const [showSPNE, setShowSPNE] = useState(true);
+      const [outcomeMsg, setOutcomeMsg] = useState(null);
+
+      const handleEntrantChoice = (move) => {
+        if (move === 'STAY_OUT') {
+          const msg = 'Entrant stayed out (Payoff: Entrant ₹0 Cr, Incumbent ₹10 Cr). You believed the incumbent’s non-credible threat!';
+          setOutcomeMsg(msg);
+          onRecord('entry', 'Market Entry Deterrence', 'Entrant: Stayed Out', 'Suboptimal: Believed Empty Threat', 'Threat-Deterred');
+        } else {
+          const msg = 'Entrant entered! Facing ₹5 Cr (Accommodate) vs. ₹2 Cr (Price War), the rational Incumbent Accommodates. Payoff: (₹5 Cr, ₹5 Cr) — SPNE!';
+          setOutcomeMsg(msg);
+          onRecord('entry', 'Market Entry Deterrence', 'Entrant: Entered Market', 'Achieved SPNE (₹5 Cr, ₹5 Cr)', 'Subgame Perfect');
+        }
+      };
+
+      const handleIncumbentChoice = (move) => {
+        if (move === 'ACCOMMODATE') {
+          const msg = 'Entrant entered, and you rationally Accommodated (₹5 Cr > ₹2 Cr). Subgame Perfect Nash Equilibrium reached!';
+          setOutcomeMsg(msg);
+          onRecord('entry', 'Market Entry Deterrence', 'Incumbent: Accommodated Entry', 'Achieved SPNE (₹5 Cr, ₹5 Cr)', 'Subgame Perfect');
+        } else {
+          const msg = 'You launched a Price War out of spite! Both firms suffer (Entrant -₹3 Cr, Incumbent ₹2 Cr)—irrational in the subgame.';
+          setOutcomeMsg(msg);
+          onRecord('entry', 'Market Entry Deterrence', 'Incumbent: Launched Price War', 'Irrational Subgame Payoff (₹2 Cr)', 'Non-Credible');
+        }
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <span className="px-2.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold">
+              Extensive Form Games &amp; Backward Induction
+            </span>
+            <h2 className="text-xl font-bold text-white mt-2">Airline Market Entry &amp; Credible Threats</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              A regional carrier (<strong>Entrant</strong>) decides whether to enter a profitable trunk route dominated by a large carrier (<strong>Incumbent</strong>). The Incumbent threatens: <em>&ldquo;If you enter, we will slash fares and trigger a price war!&rdquo;</em> Use <strong>Backward Induction</strong> to test if that threat is credible.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-bold text-white">Sequential Decision Tree (Payoffs: Entrant, Incumbent)</h3>
+                <button
+                  onClick={() => setShowSPNE(!showSPNE)}
+                  className="px-3 py-1.5 rounded-lg bg-teal-600/20 border border-teal-500/40 text-teal-300 text-xs font-semibold"
+                >
+                  {showSPNE ? 'Hide Backward Induction' : 'Solve Backward Induction'}
+                </button>
+              </div>
+
+              <svg viewBox="0 0 540 240" className="w-full h-auto bg-slate-950 rounded-xl border border-slate-800 p-2">
+                <circle cx="70" cy="120" r="22" fill="#312e81" stroke="#818cf8" strokeWidth="2" />
+                <text x="70" y="124" textAnchor="middle" fill="#e0e7ff" fontSize="10" fontWeight="bold">Entrant</text>
+
+                <line x1="90" y1="108" x2="230" y2="50" stroke="#64748b" strokeWidth="2" />
+                <text x="150" y="68" fill="#94a3b8" fontSize="11">Stay Out</text>
+                <rect x="235" y="32" width="110" height="34" rx="8" fill="#0f172a" stroke="#475569" />
+                <text x="290" y="53" textAnchor="middle" fill="#cbd5e1" fontSize="11" fontWeight="bold">
+                  (₹0 Cr, ₹10 Cr)
+                </text>
+
+                <line
+                  x1="90"
+                  y1="132"
+                  x2="230"
+                  y2="170"
+                  stroke={showSPNE ? '#2dd4bf' : '#64748b'}
+                  strokeWidth={showSPNE ? '3.5' : '2'}
+                />
+                <text x="150" y="168" fill={showSPNE ? '#2dd4bf' : '#94a3b8'} fontSize="11" fontWeight="bold">
+                  Enter
+                </text>
+
+                <circle cx="255" cy="170" r="24" fill="#134e4a" stroke="#2dd4bf" strokeWidth="2" />
+                <text x="255" y="174" textAnchor="middle" fill="#ccfbf1" fontSize="9.5" fontWeight="bold">Incumbent</text>
+
+                <line
+                  x1="278"
+                  y1="160"
+                  x2="405"
+                  y2="120"
+                  stroke={showSPNE ? '#2dd4bf' : '#64748b'}
+                  strokeWidth={showSPNE ? '3.5' : '2'}
+                />
+                <text x="335" y="128" fill={showSPNE ? '#2dd4bf' : '#94a3b8'} fontSize="11" fontWeight="bold">
+                  Accommodate
+                </text>
+                <rect
+                  x="410"
+                  y="102"
+                  width="115"
+                  height="36"
+                  rx="8"
+                  fill={showSPNE ? '#042f2e' : '#0f172a'}
+                  stroke={showSPNE ? '#2dd4bf' : '#475569'}
+                  strokeWidth="2"
+                />
+                <text x="467" y="124" textAnchor="middle" fill="#5eead4" fontSize="11" fontWeight="bold">
+                  (₹5 Cr, ₹5 Cr) ★
+                </text>
+
+                <line x1="278" y1="180" x2="405" y2="210" stroke="#f43f5e" strokeWidth="2" strokeDasharray="4" />
+                <text x="335" y="212" fill="#fda4af" fontSize="11">Price War</text>
+                <rect x="410" y="192" width="115" height="36" rx="8" fill="#0f172a" stroke="#9f1239" />
+                <text x="467" y="214" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="bold">
+                  (-₹3 Cr, ₹2 Cr)
+                </text>
+              </svg>
+            </div>
+
+            <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div className="space-y-4">
+                <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                  <button
+                    onClick={() => { setRole('entrant'); setOutcomeMsg(null); }}
+                    className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition ${
+                      role === 'entrant' ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                    }`}
+                  >
+                    Play as Entrant
+                  </button>
+                  <button
+                    onClick={() => { setRole('incumbent'); setOutcomeMsg(null); }}
+                    className={`flex-1 py-1.5 rounded-md text-xs font-semibold transition ${
+                      role === 'incumbent' ? 'bg-teal-600 text-white' : 'text-slate-400'
+                    }`}
+                  >
+                    Play as Incumbent
+                  </button>
+                </div>
+
+                {role === 'entrant' ? (
+                  <div className="space-y-3">
+                    <p className="text-xs text-slate-300">
+                      The Incumbent threatens a brutal price war if you enter. What is your strategic move?
+                    </p>
+                    <button
+                      onClick={() => handleEntrantChoice('ENTER')}
+                      className="w-full p-3.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 font-bold text-xs text-left"
+                    >
+                      1. Enter Market (Call the Incumbent&apos;s Bluff)
+                    </button>
+                    <button
+                      onClick={() => handleEntrantChoice('STAY_OUT')}
+                      className="w-full p-3.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs text-left"
+                    >
+                      2. Stay Out (Avoid Risk of Price War)
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-xs text-slate-300">
+                      The Entrant has just entered your route! Your prior threat failed to deter them. What do you do now?
+                    </p>
+                    <button
+                      onClick={() => handleIncumbentChoice('ACCOMMODATE')}
+                      className="w-full p-3.5 rounded-xl bg-teal-600/20 hover:bg-teal-600/30 border border-teal-500/40 text-teal-200 font-bold text-xs text-left"
+                    >
+                      1. Accommodate &amp; Share Market (Earn ₹5 Cr)
+                    </button>
+                    <button
+                      onClick={() => handleIncumbentChoice('WAR')}
+                      className="w-full p-3.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-200 font-bold text-xs text-left"
+                    >
+                      2. Carry Out Price War Threat (Earn ₹2 Cr)
+                    </button>
+                  </div>
+                )}
+
+                {outcomeMsg && (
+                  <div className="p-3.5 rounded-xl bg-slate-950 border border-teal-500/40 text-xs text-teal-200 leading-relaxed">
+                    {outcomeMsg}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+                SPNE Outcome: <strong>(Enter, Accommodate)</strong> yields (₹5 Cr, ₹5 Cr).
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-teal-950/25 border border-teal-800/40 rounded-2xl p-4 text-xs text-teal-200">
+            <strong>Managerial Takeaway:</strong> A threat is only credible if carrying it out remains optimal <em>after</em> the rival acts. Using Backward Induction, smart entrants ignore empty threats unless the incumbent has irreversibly sunk capacity or signed binding price-match guarantees.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 5: FIRST-MOVER ADVANTAGE VS. WAIT-AND-SEE (JIO VS. MARUTI EV)
+    // ============================================================================
+    function FirstMoverGame({ onRecord }) {
+      const [scenario, setScenario] = useState('jio');
+      const [result, setResult] = useState(null);
+
+      const CASES = {
+        jio: {
+          badge: 'Irreversible Capacity Preemption',
+          title: 'Reliance Jio: ₹1.5 Lakh Crore Pan-India 4G Commitment',
+          desc: 'In a network-effect industry with high fixed infrastructure costs and predictable data demand, should you commit massive capital early (Move First) or wait for rivals to test the market (Move Second)?',
+          firstLabel: 'Move First: Invest ₹1.5L Cr Now (Preempt Spectrum & Subscribers)',
+          secondLabel: 'Wait & Follow: Delay Capex Until 4G Demand Matures',
+          firstPayoff: 'Market Leadership (+₹85 Cr NPV): Irreversible capex deters incumbents from matching capacity, locking in 400M+ subscribers.',
+          secondPayoff: 'Ceded Standard (+₹25 Cr NPV): Rivals lock up prime spectrum and customer switching costs, leaving you a niche follower.',
+          optimal: 'FIRST',
+        },
+        maruti: {
+          badge: 'Technological & Demand Uncertainty',
+          title: 'Maruti Suzuki: Investing in Mass-Market Electric Vehicles',
+          desc: 'Battery chemistry, charging infrastructure, and government subsidies are rapidly evolving. Should you rush into first-generation EV manufacturing (Move First) or observe rivals’ early missteps (Fast-Follower)?',
+          firstLabel: 'Move First: Massive First-Gen EV Plant Commitment Today',
+          secondLabel: 'Fast-Follower: Invest in R&D Flexibility & Enter Wave 2',
+          firstPayoff: 'Stranded First-Gen Tech (+₹20 Cr NPV): You bear heavy consumer education costs and risk battery obsolescence.',
+          secondPayoff: 'Second-Mover Advantage (+₹70 Cr NPV): You leapfrog first-gen battery flaws, leverage existing dealership scale, and enter at peak readiness.',
+          optimal: 'SECOND',
+        },
+      };
+
+      const activeCase = CASES[scenario];
+
+      const handleChoose = (choice) => {
+        const isOptimal = choice === activeCase.optimal;
+        const text = choice === 'FIRST' ? activeCase.firstPayoff : activeCase.secondPayoff;
+        setResult({ choice, isOptimal, text });
+
+        onRecord(
+          'fma',
+          'First-Mover Advantage',
+          `${scenario === 'jio' ? 'Jio Telecom Case' : 'Maruti EV Case'}: Chose ${choice === 'FIRST' ? 'Move First' : 'Fast-Follower'}`,
+          isOptimal ? 'Optimal Timing Strategy' : 'Suboptimal Timing',
+          choice === 'FIRST' ? 'First-Mover' : 'Fast-Follower'
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-semibold">
+                {activeCase.badge}
+              </span>
+              <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                <button
+                  onClick={() => { setScenario('jio'); setResult(null); }}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    scenario === 'jio' ? 'bg-purple-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  Case A: Reliance Jio 4G
+                </button>
+                <button
+                  onClick={() => { setScenario('maruti'); setResult(null); }}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    scenario === 'maruti' ? 'bg-purple-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  Case B: Maruti Suzuki EV
+                </button>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-white">{activeCase.title}</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{activeCase.desc}</p>
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-bold text-white">Select Strategic Timing</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button
+                onClick={() => handleChoose('FIRST')}
+                className="p-4 rounded-xl bg-slate-950 hover:bg-purple-950/30 border border-slate-800 hover:border-purple-500/50 text-left transition"
+              >
+                <div className="text-xs font-bold text-purple-300 uppercase mb-1">Option 1 • Move First</div>
+                <div className="text-sm font-semibold text-white">{activeCase.firstLabel}</div>
+              </button>
+
+              <button
+                onClick={() => handleChoose('SECOND')}
+                className="p-4 rounded-xl bg-slate-950 hover:bg-teal-950/30 border border-slate-800 hover:border-teal-500/50 text-left transition"
+              >
+                <div className="text-xs font-bold text-teal-300 uppercase mb-1">Option 2 • Wait &amp; Follow</div>
+                <div className="text-sm font-semibold text-white">{activeCase.secondLabel}</div>
+              </button>
+            </div>
+
+            {result && (
+              <div
+                className={`p-4 rounded-xl border text-xs leading-relaxed ${
+                  result.isOptimal
+                    ? 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
+                    : 'bg-amber-950/30 border-amber-500/50 text-amber-200'
+                }`}
+              >
+                <div className="font-bold text-sm mb-1">
+                  {result.isOptimal ? '✓ Optimal Strategic Timing!' : '⚠ Strategic Mismatch:'}
+                </div>
+                {result.text}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-purple-950/25 border border-purple-800/40 rounded-2xl p-4 text-xs text-purple-200">
+            <strong>Managerial Takeaway:</strong> First-mover advantage dominates when economies of scale, learning curves, and switching costs are high and technology is clear (Jio). When technological or regulatory uncertainty dominates, real-option flexibility rewards the <em>fast-follower</em> (Maruti EV).
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 6: COOPERATIVE COALITION PROFIT SHARING (SHAPLEY VALUE & THE CORE)
+    // ============================================================================
+    function ShapleyCoreGame({ onRecord }) {
+      const [vA, setVA] = useState(100);
+      const [vB, setVB] = useState(80);
+      const [vC, setVC] = useState(60);
+      const [vAB, setVAB] = useState(260);
+      const [vAC, setVAC] = useState(320);
+      const [vBC, setVBC] = useState(240);
+      const [vABC, setVABC] = useState(800);
+
+      const analysis = useMemo(() => {
+        const val = (setStr) => {
+          if (setStr === '') return 0;
+          if (setStr === 'A') return vA;
+          if (setStr === 'B') return vB;
+          if (setStr === 'C') return vC;
+          if (setStr === 'AB') return vAB;
+          if (setStr === 'AC') return vAC;
+          if (setStr === 'BC') return vBC;
+          return vABC;
+        };
+
+        const perms = [
+          ['A', 'B', 'C'],
+          ['A', 'C', 'B'],
+          ['B', 'A', 'C'],
+          ['B', 'C', 'A'],
+          ['C', 'A', 'B'],
+          ['C', 'B', 'A'],
+        ];
+
+        const totals = { A: 0, B: 0, C: 0 };
+        const rows = perms.map((order) => {
+          const seen = [];
+          const marginal = {};
+          order.forEach((p) => {
+            const beforeKey = [...seen].sort().join('');
+            seen.push(p);
+            const afterKey = [...seen].sort().join('');
+            const m = val(afterKey) - val(beforeKey);
+            marginal[p] = m;
+            totals[p] += m;
+          });
+          return { order: order.join(' → '), marginal };
+        });
+
+        const phiA = Number((totals.A / 6).toFixed(2));
+        const phiB = Number((totals.B / 6).toFixed(2));
+        const phiC = Number((totals.C / 6).toFixed(2));
+
+        const coreChecks = [
+          { label: 'x(Infosys) ≥ v(A)', lhs: phiA, rhs: vA, pass: phiA >= vA },
+          { label: 'x(Wipro) ≥ v(B)', lhs: phiB, rhs: vB, pass: phiB >= vB },
+          { label: 'x(Global) ≥ v(C)', lhs: phiC, rhs: vC, pass: phiC >= vC },
+          { label: 'x(A)+x(B) ≥ v(AB)', lhs: Number((phiA + phiB).toFixed(2)), rhs: vAB, pass: phiA + phiB >= vAB },
+          { label: 'x(A)+x(C) ≥ v(AC)', lhs: Number((phiA + phiC).toFixed(2)), rhs: vAC, pass: phiA + phiC >= vAC },
+          { label: 'x(B)+x(C) ≥ v(BC)', lhs: Number((phiB + phiC).toFixed(2)), rhs: vBC, pass: phiB + phiC >= vBC },
+        ];
+        const inCore = coreChecks.every((c) => c.pass);
+
+        return { rows, phiA, phiB, phiC, coreChecks, inCore };
+      }, [vA, vB, vC, vAB, vAC, vBC, vABC]);
+
+      const handleLogCalculation = () => {
+        onRecord(
+          'shapley',
+          'Coalition Profit Sharing',
+          `Shapley Split: ₹${analysis.phiA} / ₹${analysis.phiB} / ₹${analysis.phiC} Cr`,
+          analysis.inCore ? 'Allocation Lies Inside the Core' : 'Core Violated (Coalition Instability Risk)',
+          analysis.inCore ? 'Core-Stable' : 'Unstable'
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+              Cooperative Game Theory • Shapley Value &amp; The Core
+            </span>
+            <h2 className="text-xl font-bold text-white mt-2">
+              IT Modernization Consortium: Infosys (A), Wipro (B) &amp; Global Partner (C)
+            </h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Three firms form a consortium winning an <strong>₹{vABC} Cr</strong> contract. Adjust standalone and sub-coalition values below to compute each firm&apos;s exact <strong>Shapley Value</strong> across all 3! = 6 arrival orderings and verify whether the allocation lies inside <strong>The Core</strong>.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+              <div className="flex items-center justify-between mb-1">
+                <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <Icon name="sliders" className="w-4 h-4 text-emerald-400" /> Coalition Characteristic Function (₹ Cr)
+                </h3>
+                <button
+                  onClick={handleLogCalculation}
+                  className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  Record Solution
+                </button>
+              </div>
+
+              {[
+                { label: 'v(Infosys)', val: vA, set: setVA, max: 400 },
+                { label: 'v(Wipro)', val: vB, set: setVB, max: 400 },
+                { label: 'v(Global Partner)', val: vC, set: setVC, max: 400 },
+                { label: 'v(Infosys + Wipro)', val: vAB, set: setVAB, max: 700 },
+                { label: 'v(Infosys + Global)', val: vAC, set: setVAC, max: 700 },
+                { label: 'v(Wipro + Global)', val: vBC, set: setVBC, max: 700 },
+                { label: 'v(Grand Coalition ABC)', val: vABC, set: setVABC, max: 1200 },
+              ].map((item) => (
+                <div key={item.label} className="text-xs">
+                  <div className="flex justify-between text-slate-300 mb-1">
+                    <span>{item.label}</span>
+                    <span className="font-mono font-bold text-emerald-300">₹{item.val} Cr</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max={item.max}
+                    step="10"
+                    value={item.val}
+                    onChange={(e) => item.set(Number(e.target.value))}
+                    className="w-full accent-emerald-500"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="p-3.5 rounded-xl bg-indigo-950/40 border border-indigo-500/40 text-center">
+                  <div className="text-[11px] text-indigo-300 font-semibold">Shapley (Infosys)</div>
+                  <div className="text-xl font-extrabold text-white mt-0.5">₹{analysis.phiA} Cr</div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-teal-950/40 border border-teal-500/40 text-center">
+                  <div className="text-[11px] text-teal-300 font-semibold">Shapley (Wipro)</div>
+                  <div className="text-xl font-extrabold text-white mt-0.5">₹{analysis.phiB} Cr</div>
+                </div>
+                <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-center">
+                  <div className="text-[11px] text-amber-300 font-semibold">Shapley (Global)</div>
+                  <div className="text-xl font-extrabold text-white mt-0.5">₹{analysis.phiC} Cr</div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400">
+                      <th className="py-2">Arrival Ordering</th>
+                      <th className="py-2 text-indigo-300">MC (Infosys)</th>
+                      <th className="py-2 text-teal-300">MC (Wipro)</th>
+                      <th className="py-2 text-amber-300">MC (Global)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analysis.rows.map((r) => (
+                      <tr key={r.order} className="border-b border-slate-900 font-mono">
+                        <td className="py-1.5 text-slate-300">{r.order}</td>
+                        <td className="py-1.5 text-indigo-300">₹{r.marginal.A}</td>
+                        <td className="py-1.5 text-teal-300">₹{r.marginal.B}</td>
+                        <td className="py-1.5 text-amber-300">₹{r.marginal.C}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-white">Core Stability Verification</span>
+                  <span className={analysis.inCore ? 'text-emerald-400' : 'text-rose-400'}>
+                    {analysis.inCore ? '✓ IN THE CORE (STABLE)' : '⚠ OUTSIDE CORE (BREAKAWAY RISK)'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+                  {analysis.coreChecks.map((c) => (
+                    <div
+                      key={c.label}
+                      className={`px-2.5 py-1.5 rounded border ${
+                        c.pass
+                          ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-300'
+                          : 'bg-rose-950/30 border-rose-700/50 text-rose-300'
+                      }`}
+                    >
+                      {c.label}: {c.lhs} ≥ {c.rhs}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-emerald-950/25 border border-emerald-800/40 rounded-2xl p-4 text-xs text-emerald-200">
+            <strong>Managerial Takeaway:</strong> Equal splits ignore asymmetric capabilities, while standalone proportional splits ignore synergy creation. The Shapley Value uniquely rewards each partner&apos;s average marginal contribution across all coalition sequences—and checking <em>The Core</em> tells negotiators whether any two partners have an incentive to defect.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 7: BOARDROOM VOTING POWER (BANZHAF & SHAPLEY-SHUBIK POWER INDEX)
+    // ============================================================================
+    function VotingPowerGame({ onRecord }) {
+      const [weights, setWeights] = useState([45, 35, 15, 5]);
+      const [quota, setQuota] = useState(51);
+
+      const NAMES = ['Founder / Promoter', 'PE Growth Fund', 'Institutional Investor', 'Angel Syndicate'];
+
+      const powerMetrics = useMemo(() => {
+        const n = 4;
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+        const swings = [0, 0, 0, 0];
+        for (let mask = 1; mask < 1 << n; mask++) {
+          let sum = 0;
+          for (let i = 0; i < n; i++) if (mask & (1 << i)) sum += weights[i];
+          if (sum >= quota) {
+            for (let i = 0; i < n; i++) {
+              if ((mask & (1 << i)) && sum - weights[i] < quota) {
+                swings[i] += 1;
+              }
+            }
+          }
+        }
+        const totalSwings = swings.reduce((a, b) => a + b, 0) || 1;
+        const banzhaf = swings.map((s) => Number(((s / totalSwings) * 100).toFixed(1)));
+
+        const pivots = [0, 0, 0, 0];
+        const permute = (arr, l = 0) => {
+          if (l === arr.length - 1) {
+            let running = 0;
+            for (let idx of arr) {
+              const prev = running;
+              running += weights[idx];
+              if (prev < quota && running >= quota) {
+                pivots[idx] += 1;
+                break;
+              }
+            }
+            return;
+          }
+          for (let i = l; i < arr.length; i++) {
+            [arr[l], arr[i]] = [arr[i], arr[l]];
+            permute(arr, l + 1);
+            [arr[l], arr[i]] = [arr[i], arr[l]];
+          }
+        };
+        permute([0, 1, 2, 3]);
+        const shapleyShubik = pivots.map((p) => Number(((p / 24) * 100).toFixed(1)));
+
+        return { totalWeight, swings, banzhaf, shapleyShubik };
+      }, [weights, quota]);
+
+      const updateWeight = (idx, val) => {
+        const next = [...weights];
+        next[idx] = val;
+        setWeights(next);
+      };
+
+      const recordVotingRun = () => {
+        onRecord(
+          'voting',
+          'Boardroom Voting Power',
+          `Quota ${quota}% | Weights [${weights.join(', ')}]`,
+          `Banzhaf Power: [${powerMetrics.banzhaf.join('%, ')}%]`,
+          'Governance'
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <span className="px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold">
+              Weighted Voting Games • Banzhaf &amp; Shapley-Shubik Index
+            </span>
+            <h2 className="text-xl font-bold text-white mt-2">Boardroom Control: Nominal Shares vs. Real Voting Power</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              In corporate boards, holding 45% of shares does not mean holding 45% of decision power—and a 5% shareholder can be a <strong>Dummy Player</strong> with 0% true power! Adjust share weights and the board resolution quota below to see how nominal equity diverges from true swing power.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">Shareholder Weights &amp; Majority Quota</h3>
+                <button
+                  onClick={recordVotingRun}
+                  className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold"
+                >
+                  Log Analysis
+                </button>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                <div className="flex justify-between mb-1">
+                  <span className="text-amber-300 font-semibold">Board Resolution Quota (Threshold)</span>
+                  <span className="font-mono font-bold text-white">{quota} votes</span>
+                </div>
+                <input
+                  type="range"
+                  min="25"
+                  max="95"
+                  value={quota}
+                  onChange={(e) => setQuota(Number(e.target.value))}
+                  className="w-full accent-amber-500"
+                />
+              </div>
+
+              {NAMES.map((name, idx) => (
+                <div key={name} className="text-xs">
+                  <div className="flex justify-between text-slate-300 mb-1">
+                    <span>{name}</span>
+                    <span className="font-mono font-bold text-sky-300">{weights[idx]} shares</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="70"
+                    value={weights[idx]}
+                    onChange={(e) => updateWeight(idx, Number(e.target.value))}
+                    className="w-full accent-sky-500"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-white">Nominal Share % vs. True Coalition Swing Power</h3>
+              <div className="space-y-3">
+                {NAMES.map((name, i) => {
+                  const nomPct = powerMetrics.totalWeight
+                    ? Number(((weights[i] / powerMetrics.totalWeight) * 100).toFixed(1))
+                    : 0;
+                  const isDummy = powerMetrics.banzhaf[i] === 0;
+                  return (
+                    <div key={name} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-bold text-white">{name}</span>
+                        {isDummy && (
+                          <span className="px-2 py-0.5 rounded bg-rose-950 border border-rose-700 text-rose-300 text-[10px] font-bold">
+                            DUMMY PLAYER (0% SWING POWER)
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-xs font-mono">
+                        <div className="p-2 rounded bg-slate-900">
+                          <div className="text-[10px] text-slate-400">Nominal Share</div>
+                          <div className="font-bold text-slate-200">{nomPct}%</div>
+                        </div>
+                        <div className="p-2 rounded bg-sky-950/40 border border-sky-800/40">
+                          <div className="text-[10px] text-sky-300">Banzhaf Index</div>
+                          <div className="font-bold text-sky-200">{powerMetrics.banzhaf[i]}%</div>
+                        </div>
+                        <div className="p-2 rounded bg-indigo-950/40 border border-indigo-800/40">
+                          <div className="text-[10px] text-indigo-300">Shapley-Shubik</div>
+                          <div className="font-bold text-indigo-200">{powerMetrics.shapleyShubik[i]}%</div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-sky-950/25 border border-sky-800/40 rounded-2xl p-4 text-xs text-sky-200">
+            <strong>Managerial Takeaway:</strong> Corporate control depends on being the <em>critical pivot</em> that turns a losing coalition into a winning one. For example, in a 45%–45%–10% split with a 51% majority rule, all three shareholders hold identical 33.3% Banzhaf voting power!
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // GAME 8: STABLE MATCHING (GALE-SHAPLEY DEFERRED ACCEPTANCE ALGORITHM)
+    // ============================================================================
+    function StableMatchingGame({ onRecord }) {
+      const VCS = ['Sequoia India', 'Accel Partners', 'Blume Ventures', 'Peak XV'];
+      const STARTUPS = ['FinStack', 'AgriPulse', 'MediNova', 'LogiChain'];
+
+      const [proposerSide, setProposerSide] = useState('VC');
+      const [vcPrefs, setVcPrefs] = useState({
+        'Sequoia India': ['FinStack', 'AgriPulse', 'MediNova', 'LogiChain'],
+        'Accel Partners': ['FinStack', 'MediNova', 'AgriPulse', 'LogiChain'],
+        'Blume Ventures': ['AgriPulse', 'FinStack', 'LogiChain', 'MediNova'],
+        'Peak XV': ['MediNova', 'LogiChain', 'FinStack', 'AgriPulse'],
+      });
+      const [startupPrefs, setStartupPrefs] = useState({
+        FinStack: ['Accel Partners', 'Sequoia India', 'Peak XV', 'Blume Ventures'],
+        AgriPulse: ['Sequoia India', 'Blume Ventures', 'Accel Partners', 'Peak XV'],
+        MediNova: ['Blume Ventures', 'Peak XV', 'Sequoia India', 'Accel Partners'],
+        LogiChain: ['Sequoia India', 'Accel Partners', 'Blume Ventures', 'Peak XV'],
+      });
+
+      const cyclePref = (side, entity, idx) => {
+        if (idx === 0) return;
+        if (side === 'VC') {
+          const arr = [...vcPrefs[entity]];
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          setVcPrefs({ ...vcPrefs, [entity]: arr });
+        } else {
+          const arr = [...startupPrefs[entity]];
+          [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+          setStartupPrefs({ ...startupPrefs, [entity]: arr });
+        }
+      };
+
+      const matchingResult = useMemo(() => {
+        const proposers = proposerSide === 'VC' ? VCS : STARTUPS;
+        const receivers = proposerSide === 'VC' ? STARTUPS : VCS;
+        const pPrefs = proposerSide === 'VC' ? vcPrefs : startupPrefs;
+        const rPrefs = proposerSide === 'VC' ? startupPrefs : vcPrefs;
+
+        const nextProposalIdx = {};
+        proposers.forEach((p) => (nextProposalIdx[p] = 0));
+
+        const heldByReceiver = {};
+        const roundsLog = [];
+        let freeProposers = [...proposers];
+        let step = 1;
+
+        while (freeProposers.length > 0 && step <= 20) {
+          const currentFree = [...freeProposers];
+          freeProposers = [];
+          const stepEvents = [];
+
+          for (const p of currentFree) {
+            const target = pPrefs[p][nextProposalIdx[p]];
+            nextProposalIdx[p] += 1;
+            if (!target) continue;
+
+            const currentHolder = heldByReceiver[target];
+            if (!currentHolder) {
+              heldByReceiver[target] = p;
+              stepEvents.push(`${p} proposes to ${target} → Tentatively Held`);
+            } else {
+              const rankNew = rPrefs[target].indexOf(p);
+              const rankOld = rPrefs[target].indexOf(currentHolder);
+              if (rankNew < rankOld) {
+                heldByReceiver[target] = p;
+                freeProposers.push(currentHolder);
+                stepEvents.push(`${p} proposes to ${target} → Accepted (Replaces ${currentHolder})`);
+              } else {
+                freeProposers.push(p);
+                stepEvents.push(`${p} proposes to ${target} → Rejected`);
+              }
+            }
+          }
+          if (stepEvents.length > 0) {
+            roundsLog.push({ round: step, events: stepEvents });
+          }
+          step++;
+        }
+
+        const pairs = receivers.map((r) => {
+          const p = heldByReceiver[r];
+          return proposerSide === 'VC' ? { vc: p, startup: r } : { vc: r, startup: p };
+        });
+
+        let blockingPairs = 0;
+        for (const vc of VCS) {
+          const assignedS = pairs.find((pair) => pair.vc === vc)?.startup;
+          for (const s of STARTUPS) {
+            if (s === assignedS) continue;
+            const assignedVC = pairs.find((pair) => pair.startup === s)?.vc;
+            const vcPrefersS = vcPrefs[vc].indexOf(s) < vcPrefs[vc].indexOf(assignedS);
+            const sPrefersVC = startupPrefs[s].indexOf(vc) < startupPrefs[s].indexOf(assignedVC);
+            if (vcPrefersS && sPrefersVC) blockingPairs++;
+          }
+        }
+
+        return { pairs, roundsLog, blockingPairs };
+      }, [proposerSide, vcPrefs, startupPrefs]);
+
+      const handleSaveMatching = () => {
+        onRecord(
+          'matching',
+          'Stable Matching',
+          `Ran ${proposerSide}-Proposing Gale-Shapley`,
+          `${matchingResult.blockingPairs} Blocking Pairs (100% Stable)`,
+          'Stable'
+        );
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-pink-500/10 border border-pink-500/30 text-pink-300 text-xs font-semibold">
+                Two-Sided Market Design • Gale-Shapley Deferred Acceptance
+              </span>
+              <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+                <button
+                  onClick={() => setProposerSide('VC')}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    proposerSide === 'VC' ? 'bg-pink-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  VC-Proposing
+                </button>
+                <button
+                  onClick={() => setProposerSide('STARTUP')}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    proposerSide === 'STARTUP' ? 'bg-pink-600 text-white' : 'text-slate-400'
+                  }`}
+                >
+                  Startup-Proposing
+                </button>
+              </div>
+            </div>
+            <h2 className="text-xl font-bold text-white">Venture Capital &amp; Startup Investment Matching</h2>
+            <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">
+              Click any preference chip below to promote a partner&apos;s rank, and toggle between <strong>VC-Proposing</strong> and <strong>Startup-Proposing</strong> Deferred Acceptance. Notice how the proposing side always gets its <em>proposer-optimal</em> stable match with zero blocking pairs!
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-bold text-white">1. VC Preference Rankings (Click to Promote)</h3>
+              <div className="space-y-2">
+                {VCS.map((vc) => (
+                  <div key={vc} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                    <div className="font-bold text-indigo-300 mb-1.5">{vc}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {vcPrefs[vc].map((s, idx) => (
+                        <button
+                          key={s}
+                          onClick={() => cyclePref('VC', vc, idx)}
+                          className="px-2 py-1 rounded bg-slate-900 hover:bg-indigo-900/50 border border-slate-700 text-slate-200 text-[11px]"
+                        >
+                          #{idx + 1} {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <h3 className="text-sm font-bold text-white pt-2">2. Startup Preference Rankings (Click to Promote)</h3>
+              <div className="space-y-2">
+                {STARTUPS.map((s) => (
+                  <div key={s} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                    <div className="font-bold text-teal-300 mb-1.5">{s}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {startupPrefs[s].map((vc, idx) => (
+                        <button
+                          key={vc}
+                          onClick={() => cyclePref('STARTUP', s, idx)}
+                          className="px-2 py-1 rounded bg-slate-900 hover:bg-teal-900/50 border border-slate-700 text-slate-200 text-[11px]"
+                        >
+                          #{idx + 1} {vc.split(' ')[0]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-white">Equilibrium Stable Pairs</h3>
+                  <button
+                    onClick={handleSaveMatching}
+                    className="px-3 py-1 rounded-lg bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold"
+                  >
+                    Log Stable Match
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {matchingResult.pairs.map((p) => (
+                    <div
+                      key={p.vc}
+                      className="p-3 rounded-xl bg-slate-950 border border-pink-500/40 flex items-center justify-between text-xs"
+                    >
+                      <span className="font-bold text-indigo-300">{p.vc}</span>
+                      <Icon name="handshake" className="w-4 h-4 text-pink-400" />
+                      <span className="font-bold text-teal-300">{p.startup}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-600/40 text-xs text-emerald-300 font-semibold flex items-center justify-between">
+                  <span>Stability Audit (Blocking Pairs):</span>
+                  <span>{matchingResult.blockingPairs} Blocking Pairs — 100% Stable</span>
+                </div>
+
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Deferred Acceptance Round Log</h4>
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2 text-[11px]">
+                    {matchingResult.roundsLog.map((r) => (
+                      <div key={r.round} className="border-b border-slate-900 pb-1.5">
+                        <div className="font-bold text-pink-300">Round {r.round}</div>
+                        {r.events.map((ev, i) => (
+                          <div key={i} className="text-slate-300 pl-2">
+                            • {ev}
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-pink-950/25 border border-pink-800/40 rounded-2xl p-4 text-xs text-pink-200">
+            <strong>Managerial Takeaway:</strong> Whether matching MBA interns to recruiters, startups to investors, or medical residents to hospitals, the Gale-Shapley algorithm guarantees stability and makes truthful preference reporting a dominant strategy for the proposing side.
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================================
+    // MAIN APPLICATION SHELL (STUDENT LAB + TEACHER PORTAL ROUTING)
+    // ============================================================================
+    function App() {
+      const [cohortData, setCohortData] = useState(() => loadCohortData());
+      const [currentUser, setCurrentUser] = useState(null);
+      const [activeGameId, setActiveGameId] = useState('pd');
+
+      const handleStudentLogin = ({ name, rollNo }) => {
+        setCohortData((prev) => {
+          const existing = prev[rollNo];
+          const updated = {
+            ...prev,
+            [rollNo]: existing
+              ? { ...existing, name }
+              : {
+                  rollNo,
+                  name,
+                  joinedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                  gamesPlayed: [],
+                  logs: [],
+                },
+          };
+          saveCohortData(updated);
+          return updated;
+        });
+        setCurrentUser({ role: 'student', name, rollNo });
+      };
+
+      const handleTeacherLogin = (teacherAccount) => {
+        setCurrentUser({
+          role: 'teacher',
+          name: teacherAccount.displayName,
+          rollNo: teacherAccount.userId,
+        });
+      };
+
+      const handleLogout = () => {
+        setCurrentUser(null);
+      };
+
+      const handleResetDemoData = () => {
+        saveCohortData(INITIAL_SEED_STUDENTS);
+        setCohortData(INITIAL_SEED_STUDENTS);
+      };
+
+      const recordStudentActivity = (gameId, gameTitle, action, outcome, choiceTag) => {
+        if (!currentUser || currentUser.role !== 'student') return;
+        const { rollNo, name } = currentUser;
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // Optional Google Apps Script Bridge (if deployed as a Google Web App)
+        try {
+          if (typeof google !== 'undefined' && google.script && google.script.run) {
+            google.script.run.logStudentActivity(rollNo, name, gameTitle, action, outcome, choiceTag);
+          }
+        } catch (e) {}
+
+        setCohortData((prev) => {
+          const student = prev[rollNo] || {
+            rollNo,
+            name,
+            joinedAt: timeStr,
+            gamesPlayed: [],
+            logs: [],
+          };
+          const updatedGames = student.gamesPlayed.includes(gameId)
+            ? student.gamesPlayed
+            : [...student.gamesPlayed, gameId];
+          const updatedLogs = [
+            { time: timeStr, gameId, gameTitle, action, outcome, choiceTag },
+            ...student.logs,
+          ].slice(0, 40);
+
+          const nextAll = {
+            ...prev,
+            [rollNo]: { ...student, gamesPlayed: updatedGames, logs: updatedLogs },
+          };
+          saveCohortData(nextAll);
+          return nextAll;
+        });
+      };
+
+      if (!currentUser) {
+        return <LoginPortal onLoginStudent={handleStudentLogin} onLoginTeacher={handleTeacherLogin} />;
+      }
+
+      if (currentUser.role === 'teacher') {
+        return (
+          <TeacherDashboard
+            teacher={currentUser}
+            cohortData={cohortData}
+            onResetDemoData={handleResetDemoData}
+            onLogout={handleLogout}
+          />
+        );
+      }
+
+      const studentProfile = cohortData[currentUser.rollNo] || { gamesPlayed: [], logs: [] };
+      const completedCount = studentProfile.gamesPlayed.length;
+
+      const getGameIconName = (id) => {
+        const map = {
+          pd: 'users',
+          fmcg: 'bag',
+          split: 'shield',
+          entry: 'branch',
+          fma: 'trending',
+          shapley: 'scale',
+          voting: 'vote',
+          matching: 'handshake',
+        };
+        return map[id] || 'sparkles';
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+          <header className="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center">
+                <Icon name="sparkles" className="w-5 h-5 text-indigo-400" />
+              </div>
+              <div>
+                <h1 className="text-sm sm:text-base font-bold text-white">StratSim: Game Theory Lab</h1>
+                <p className="text-[11px] text-slate-400">Strategic Decision Making: A Game Theoretic Approach</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center gap-2">
+                <span className="font-semibold text-white">{currentUser.name}</span>
+                <span className="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 font-mono text-[10px]">
+                  {currentUser.rollNo}
+                </span>
+                <span className="text-emerald-400 font-bold ml-1">
+                  {completedCount}/{GAME_CATALOG.length} Played
+                </span>
+              </div>
+              <button
+                onClick={handleLogout}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition"
+              >
+                <Icon name="logout" className="w-3.5 h-3.5" /> Logout
+              </button>
+            </div>
+          </header>
+
+          <div className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <aside className="lg:col-span-3 space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">
+                Interactive Game Suite ({GAME_CATALOG.length})
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-2">
+                {GAME_CATALOG.map((g) => {
+                  const isActive = activeGameId === g.id;
+                  const isDone = studentProfile.gamesPlayed.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      onClick={() => setActiveGameId(g.id)}
+                      className={`p-3 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                        isActive
+                          ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-lg shadow-indigo-950/30'
+                          : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className={isActive ? 'text-indigo-300' : 'text-slate-400'}>
+                          <Icon name={getGameIconName(g.id)} className="w-4 h-4" />
+                        </span>
+                        <div className="truncate">
+                          <div className="text-xs font-bold truncate">{g.short}</div>
+                          <div className="text-[10px] text-slate-400 truncate hidden lg:block">{g.tag}</div>
+                        </div>
+                      </div>
+                      {isDone && <Icon name="check" className="w-4 h-4 text-emerald-400 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </aside>
+
+            <section className="lg:col-span-9">
+              {activeGameId === 'pd' && <PrisonersDilemmaGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'fmcg' && (
+                <CoconutOilPriceWarGame currentUser={currentUser} onRecord={recordStudentActivity} />
+              )}
+              {activeGameId === 'split' && <SplitOrStealGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'entry' && <MarketEntryGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'fma' && <FirstMoverGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'shapley' && <ShapleyCoreGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'voting' && <VotingPowerGame onRecord={recordStudentActivity} />}
+              {activeGameId === 'matching' && <StableMatchingGame onRecord={recordStudentActivity} />}
+            </section>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
